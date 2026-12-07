@@ -270,6 +270,7 @@ export function ChatInput({
           onSubmit={handleSubmit}
           className="w-full relative flex items-end gap-2 glass-panel rounded-[24px] p-2.5 focus-within:ring-1 focus-within:ring-brand-500/50 transition-all shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
         >
+          {/* Attach File & Camera Buttons... (keep these as they are) */}
           <input
             type="file"
             multiple
@@ -278,14 +279,11 @@ export function ChatInput({
             className="hidden"
             accept="image/*,.pdf,.txt,.csv,.docx"
           />
-
-          {/* Attach File Button */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isProcessing || isListening}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
-            title="Attach File"
           >
             <svg
               className="w-5 h-5"
@@ -301,14 +299,11 @@ export function ChatInput({
               ></path>
             </svg>
           </button>
-
-          {/* Camera Button */}
           <button
             type="button"
             onClick={startCamera}
             disabled={isListening}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
-            title="Take Photo"
           >
             <svg
               className="w-5 h-5"
@@ -369,13 +364,10 @@ export function ChatInput({
                 )}
               </button>
 
-              {/* Error Tooltip */}
+              {/* Error Message Popup */}
               {voiceError && (
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 bg-red-500 text-white text-xs rounded-lg whitespace-nowrap shadow-lg z-50">
-                  {voiceError === "not-allowed"
-                    ? "Mic permission denied"
-                    : voiceError}
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-red-500"></div>
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 bg-red-500/90 text-white text-xs rounded-lg whitespace-nowrap shadow-lg z-50">
+                  {voiceError}
                 </div>
               )}
             </div>
@@ -392,7 +384,7 @@ export function ChatInput({
             }}
             placeholder={
               isListening
-                ? "Listening..."
+                ? "Listening... speak now."
                 : isProcessing
                   ? "Processing file..."
                   : "Message AI..."
