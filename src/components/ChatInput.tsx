@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useVoiceInput } from "../hooks/useVoiceInput";
 
 interface ChatInputProps {
   onSend: (text: string, images: string[], fileText: string) => void;
@@ -30,10 +31,20 @@ export function ChatInput({
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Initialize Voice Input
+  const {
+    isListening,
+    isSupported,
+    toggleListening,
+    error: voiceError,
+  } = useVoiceInput((transcript) => {
+    setText((prev) => (prev ? `${prev} ${transcript}` : transcript));
+  });
+
   // Fetch available models on mount
   useEffect(() => {
     let isMounted = true;
-    fetch("https://chatram-backend.onrender.com/api/models")
+    fetch("http://localhost:3000/api/models")
       .then((res) => res.json())
       .then((data) => {
         if (isMounted && Array.isArray(data)) setModels(data);
@@ -50,11 +61,8 @@ export function ChatInput({
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       setIsCameraOpen(true);
-      // Slight delay to ensure the video element is rendered before assigning the stream
       setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
+        if (videoRef.current) videoRef.current.srcObject = stream;
       }, 100);
     } catch (err) {
       alert("Could not access camera. Please check your browser permissions.");
@@ -73,16 +81,10 @@ export function ChatInput({
     if (videoRef.current && canvasRef.current) {
       const context = canvasRef.current.getContext("2d");
       if (context) {
-        // Set a smaller canvas size for the capture (e.g., 512x384)
         canvasRef.current.width = 512;
         canvasRef.current.height = 384;
-
-        // Draw the video frame onto the smaller canvas
         context.drawImage(videoRef.current, 0, 0, 512, 384);
-
-        // Compress to JPEG at 60% quality
         const base64 = canvasRef.current.toDataURL("image/jpeg", 0.6);
-
         setAttachments((prev) => [
           ...prev,
           { type: "image", name: "Camera Capture.jpg", data: base64 },
@@ -120,13 +122,10 @@ export function ChatInput({
         formData.append("file", file);
 
         try {
-          const response = await fetch(
-            "https://chatram-backend.onrender.com/api/parse-file",
-            {
-              method: "POST",
-              body: formData,
-            },
-          );
+          const response = await fetch("http://localhost:3000/api/parse-file", {
+            method: "POST",
+            body: formData,
+          });
 
           if (!response.ok) throw new Error("Failed to parse file");
 
@@ -182,24 +181,17 @@ export function ChatInput({
               playsInline
               className="rounded-2xl w-full border border-white/20 shadow-2xl"
             />
-            <canvas
-              ref={canvasRef}
-              className="hidden"
-              width="640"
-              height="480"
-            />
+            <canvas ref={canvasRef} className="hidden" />
           </div>
           <div className="flex gap-4 mt-6">
             <button
               onClick={closeCamera}
-              aria-label="Cancel"
               className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all"
             >
               Cancel
             </button>
             <button
               onClick={capturePhoto}
-              aria-label="Take Photo"
               className="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl transition-all"
             >
               Take Photo
@@ -226,7 +218,6 @@ export function ChatInput({
                   </div>
                 )}
                 <button
-                  aria-label="Remove Attachment"
                   onClick={() =>
                     setAttachments((prev) => prev.filter((_, idx) => idx !== i))
                   }
@@ -257,7 +248,6 @@ export function ChatInput({
             Select AI Model
           </label>
           <select
-            aria-label="Select Model"
             id="model-select"
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
@@ -296,7 +286,6 @@ export function ChatInput({
             disabled={isProcessing}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
             title="Attach File"
-            aria-label="Attach File"
           >
             <svg
               className="w-5 h-5"
@@ -319,7 +308,6 @@ export function ChatInput({
             onClick={startCamera}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0"
             title="Take Photo"
-            aria-label="Take Photo"
           >
             <svg
               className="w-5 h-5"
@@ -342,8 +330,46 @@ export function ChatInput({
             </svg>
           </button>
 
+          {/* Microphone Button (NEW) */}
+          {isSupported && (
+            <button
+              type="button"
+              onClick={toggleListening}
+              className={`p-2.5 mb-0.5 rounded-full transition-colors flex-shrink-0 ${
+                isListening
+                  ? "bg-red-500/20 text-red-500 animate-pulse"
+                  : "text-gray-400 hover:text-white hover:bg-white/10"
+              }`}
+              title={isListening ? "Stop recording" : "Voice input"}
+            >
+              {isListening ? (
+                <svg
+                  className="w-5 h-5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+              ) : (
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                  ></path>
+                </svg>
+              )}
+            </button>
+          )}
+
+          {/* Textarea */}
           <textarea
-            aria-label="Chat message input"
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -352,16 +378,22 @@ export function ChatInput({
                 handleSubmit();
               }
             }}
-            placeholder={isProcessing ? "Processing file..." : "Message AI..."}
+            placeholder={
+              isListening
+                ? "Listening..."
+                : isProcessing
+                  ? "Processing file..."
+                  : "Message AI..."
+            }
             disabled={isProcessing}
             className="flex-1 w-full bg-transparent text-white text-[15px] outline-none resize-none max-h-[200px] py-2 px-1 placeholder:text-gray-500 overflow-y-auto disabled:opacity-50"
             rows={1}
           />
 
+          {/* Send / Stop Button */}
           {isGenerating ? (
             <button
               type="button"
-              aria-label="Stop Generating"
               onClick={onStop}
               className="p-2.5 mb-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all flex-shrink-0 active:scale-95"
             >
@@ -372,7 +404,6 @@ export function ChatInput({
           ) : (
             <button
               type="submit"
-              aria-label="Submit Message"
               disabled={
                 (!text.trim() && attachments.length === 0) ||
                 isGenerating ||
@@ -397,9 +428,16 @@ export function ChatInput({
           )}
         </form>
 
-        <div className="text-center text-[11px] text-gray-500 mt-3 font-medium">
+        <div className="text-center text-[11px] text-gray-400 mt-3 font-medium">
           AI can make mistakes. Consider verifying important information.
         </div>
+        {voiceError && (
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-lg whitespace-nowrap shadow-lg">
+            {voiceError === "not-allowed"
+              ? "Microphone permission denied"
+              : voiceError}
+          </div>
+        )}
       </div>
     </div>
   );

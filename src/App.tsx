@@ -91,7 +91,8 @@ export default function App() {
 
       <main className="flex-1 flex flex-col relative min-w-0 z-10 w-full">
         <header className="h-16 flex items-center justify-between px-4 shrink-0 transition-all border-b border-white/5">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {/* Hamburger Menu (Only shows on mobile OR when sidebar is closed on desktop) */}
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               className="p-2 -ml-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 outline-none focus:ring-2 focus:ring-brand-500 transition-colors"
@@ -112,7 +113,31 @@ export default function App() {
               </svg>
             </button>
 
-            <span className="text-sm font-medium text-gray-300 ml-2 truncate">
+            {/* App Branding (Always visible) */}
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 bg-brand-500 rounded-md flex items-center justify-center shadow-sm">
+                <svg
+                  className="w-4 h-4 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                  ></path>
+                </svg>
+              </div>
+              <span className="text-lg font-bold text-white tracking-tight hidden sm:block">
+                ChatRam
+              </span>
+            </div>
+
+            {/* Current Chat Title Divider */}
+            <div className="h-5 w-px bg-white/10 mx-1 hidden sm:block"></div>
+            <span className="text-sm font-medium text-gray-400 truncate max-w-[150px] sm:max-w-[300px]">
               {activeConversation?.title || "AI Chat"}
             </span>
           </div>
@@ -120,15 +145,13 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsSettingsOpen(true)}
-              aria-label="System Prompt"
-              className="px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-xs font-medium text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
             >
               System Prompt
             </button>
             <button
               onClick={handleExport}
-              aria-label="Export Chats"
-              className="px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-xs font-medium text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
             >
               Export
             </button>
