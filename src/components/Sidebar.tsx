@@ -41,7 +41,7 @@ export function Sidebar({
         )}
         aria-label="Sidebar"
       >
-        {/* Branding & Close Button (Now visible on all screens) */}
+        {/* Branding & Close Button */}
         <div className="p-4 flex items-center justify-between border-b border-white/5 mb-2">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center shadow-lg">
@@ -64,7 +64,6 @@ export function Sidebar({
             </span>
           </div>
 
-          {/* Close Button - Now works on Desktop too */}
           <button
             onClick={onClose}
             className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors focus:ring-2 focus:ring-brand-500 outline-none"
@@ -118,7 +117,7 @@ export function Sidebar({
             <div
               key={c.id}
               className={cn(
-                "group relative flex items-center rounded-xl transition-colors",
+                "group relative flex items-center rounded-xl transition-colors pr-10", // Added pr-10 to make room for the icon
                 activeId === c.id ? "bg-white/10" : "hover:bg-white/5",
               )}
             >
@@ -134,12 +133,13 @@ export function Sidebar({
                 {c.title}
               </button>
 
+              {/* Delete Button - Now always visible */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onDeleteRequest(c.id, c.title);
                 }}
-                className="absolute right-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-all outline-none focus:ring-2 focus:ring-red-500"
+                className="absolute right-2 p-1.5 text-gray-400 hover:text-red-400 hover:bg-red-500/20 rounded-md transition-all outline-none focus:ring-2 focus:ring-red-500"
                 aria-label={`Delete chat: ${c.title}`}
               >
                 <svg
