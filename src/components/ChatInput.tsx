@@ -283,7 +283,7 @@ export function ChatInput({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={isProcessing}
+            disabled={isProcessing || isListening}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
             title="Attach File"
           >
@@ -306,7 +306,8 @@ export function ChatInput({
           <button
             type="button"
             onClick={startCamera}
-            className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0"
+            disabled={isListening}
+            className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
             title="Take Photo"
           >
             <svg
@@ -330,45 +331,56 @@ export function ChatInput({
             </svg>
           </button>
 
-          {/* Microphone Button (NEW) */}
+          {/* Microphone Button */}
           {isSupported && (
-            <button
-              type="button"
-              onClick={toggleListening}
-              className={`p-2.5 mb-0.5 rounded-full transition-colors flex-shrink-0 ${
-                isListening
-                  ? "bg-red-500/20 text-red-500 animate-pulse"
-                  : "text-gray-400 hover:text-white hover:bg-white/10"
-              }`}
-              title={isListening ? "Stop recording" : "Voice input"}
-            >
-              {isListening ? (
-                <svg
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <rect x="6" y="6" width="12" height="12" rx="2" />
-                </svg>
-              ) : (
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
-                  ></path>
-                </svg>
+            <div className="relative flex items-center">
+              <button
+                type="button"
+                onClick={toggleListening}
+                className={`p-2.5 mb-0.5 rounded-full transition-all flex-shrink-0 ${
+                  isListening
+                    ? "bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]"
+                    : "text-gray-400 hover:text-white hover:bg-white/10"
+                }`}
+                title={isListening ? "Listening..." : "Voice input"}
+              >
+                {isListening ? (
+                  <svg
+                    className="w-5 h-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                    ></path>
+                  </svg>
+                )}
+              </button>
+
+              {/* Error Tooltip */}
+              {voiceError && (
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 bg-red-500 text-white text-xs rounded-lg whitespace-nowrap shadow-lg z-50">
+                  {voiceError === "not-allowed"
+                    ? "Mic permission denied"
+                    : voiceError}
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-red-500"></div>
+                </div>
               )}
-            </button>
+            </div>
           )}
 
-          {/* Textarea */}
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
