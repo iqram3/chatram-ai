@@ -24,7 +24,7 @@ export function useVoiceInput(onResult: (text: string) => void) {
 
     const recognition = new SpeechRecognition();
     recognition.continuous = false; // Auto-stops after a pause
-    recognition.interimResults = false; // Only send final result
+    recognition.interimResults = false;
     recognition.lang = "en-US";
 
     recognition.onresult = (event: any) => {
@@ -36,10 +36,18 @@ export function useVoiceInput(onResult: (text: string) => void) {
 
     recognition.onerror = (event: any) => {
       console.error("Speech recognition error:", event.error);
+
+      // "aborted" is a normal event when the user stops or browser cancels.
+      // Do not show a scary error for this.
+      if (event.error === "aborted") {
+        setIsListening(false);
+        return;
+      }
+
       if (event.error === "not-allowed") {
         setError("Microphone access denied. Please check browser settings.");
       } else if (event.error === "no-speech") {
-        // Ignore no-speech errors, it just means user was silent
+        // Ignore, user was silent
       } else {
         setError(`Error: ${event.error}`);
       }
@@ -59,7 +67,7 @@ export function useVoiceInput(onResult: (text: string) => void) {
     };
   }, [onResult]);
 
-  const toggleListening = useCallback(async () => {
+  const toggleListening = useCallback(() => {
     if (!isSupported) return;
 
     if (isListening) {
@@ -70,16 +78,12 @@ export function useVoiceInput(onResult: (text: string) => void) {
     setError(null);
 
     try {
-      // 1. Explicitly request permission FIRST.
-      // This triggers the browser prompt if they haven't allowed it yet.
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      // 2. If we get here, permission is granted. Start listening.
+      // Just start. The browser handles the permission prompt automatically.
       recognitionRef.current?.start();
       setIsListening(true);
     } catch (err: any) {
-      console.error("Mic access error:", err);
-      setError("Could not access microphone. Please allow permissions.");
+      console.error("Mic start error:", err);
+      setError("Could not start microphone.");
     }
   }, [isListening, isSupported]);
 
