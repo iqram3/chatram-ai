@@ -9,6 +9,7 @@ interface SidebarProps {
   onDeleteRequest: (id: string, title: string) => void;
   isOpen: boolean;
   onClose: () => void;
+  isCurrentChatEmpty?: boolean; // <--- ADD THIS LINE
 }
 
 export function Sidebar({
@@ -19,6 +20,7 @@ export function Sidebar({
   onDeleteRequest,
   isOpen,
   onClose,
+  isCurrentChatEmpty, // <--- Add to destructured props
 }: SidebarProps) {
   return (
     <>
@@ -62,7 +64,6 @@ export function Sidebar({
             </span>
           </div>
 
-          {/* Mobile Close Button */}
           <button
             onClick={onClose}
             className="md:hidden p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
@@ -87,7 +88,8 @@ export function Sidebar({
         <div className="px-3">
           <button
             onClick={onNewChat}
-            className="flex items-center gap-2 w-full p-3 text-sm font-medium bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl transition-all active:scale-[0.98]"
+            disabled={isCurrentChatEmpty} // <--- APPLIED HERE
+            className="flex items-center gap-2 w-full p-3 text-sm font-medium bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed border border-white/5 rounded-xl transition-all active:scale-[0.98]"
           >
             <svg
               className="w-4 h-4"
@@ -131,7 +133,6 @@ export function Sidebar({
                 {c.title}
               </button>
 
-              {/* Delete Button (Visible always on mobile, on hover on desktop) */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();

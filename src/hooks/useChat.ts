@@ -263,6 +263,26 @@ export function useChat() {
   };
 
   const createNewChat = () => {
+    // 1. Check if the currently active conversation is already empty
+    const currentActive = conversations.find((c) => c.id === activeId);
+
+    if (currentActive && currentActive.messages.length === 0) {
+      // If it's already an empty new chat, do nothing (just keep it active)
+      return;
+    }
+
+    // 2. Otherwise, check if there is ALREADY an empty chat somewhere else in the history
+    const existingEmptyChat = conversations.find(
+      (c) => c.messages.length === 0,
+    );
+
+    if (existingEmptyChat) {
+      // If an empty chat exists, just switch to it instead of creating a new one
+      setActiveId(existingEmptyChat.id);
+      return;
+    }
+
+    // 3. If no empty chats exist, create a brand new one
     const newId = generateId();
     setConversations((prev) => [
       { id: newId, title: "New Chat", messages: [], updatedAt: Date.now() },

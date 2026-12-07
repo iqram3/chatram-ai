@@ -73,6 +73,7 @@ export default function App() {
   return (
     <div className="flex h-[100dvh] overflow-hidden font-sans relative">
       <Sidebar
+        isCurrentChatEmpty={activeConversation?.messages.length === 0}
         conversations={conversations}
         activeId={activeId}
         onSelect={(id) => {
