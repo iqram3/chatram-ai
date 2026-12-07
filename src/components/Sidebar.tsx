@@ -9,7 +9,7 @@ interface SidebarProps {
   onDeleteRequest: (id: string, title: string) => void;
   isOpen: boolean;
   onClose: () => void;
-  isCurrentChatEmpty?: boolean; // <--- ADD THIS LINE
+  isCurrentChatEmpty?: boolean;
 }
 
 export function Sidebar({
@@ -20,7 +20,7 @@ export function Sidebar({
   onDeleteRequest,
   isOpen,
   onClose,
-  isCurrentChatEmpty, // <--- Add to destructured props
+  isCurrentChatEmpty,
 }: SidebarProps) {
   return (
     <>
@@ -41,7 +41,7 @@ export function Sidebar({
         )}
         aria-label="Sidebar"
       >
-        {/* Branding & Mobile Close Button */}
+        {/* Branding & Close Button (Now visible on all screens) */}
         <div className="p-4 flex items-center justify-between border-b border-white/5 mb-2">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center shadow-lg">
@@ -64,9 +64,10 @@ export function Sidebar({
             </span>
           </div>
 
+          {/* Close Button - Now works on Desktop too */}
           <button
             onClick={onClose}
-            className="md:hidden p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors focus:ring-2 focus:ring-brand-500 outline-none"
             aria-label="Close sidebar"
           >
             <svg
@@ -88,7 +89,7 @@ export function Sidebar({
         <div className="px-3">
           <button
             onClick={onNewChat}
-            disabled={isCurrentChatEmpty} // <--- APPLIED HERE
+            disabled={isCurrentChatEmpty}
             className="flex items-center gap-2 w-full p-3 text-sm font-medium bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed border border-white/5 rounded-xl transition-all active:scale-[0.98]"
           >
             <svg
