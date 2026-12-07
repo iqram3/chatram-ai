@@ -111,6 +111,7 @@ export function ChatMessage({
                             <div className="flex items-center justify-between px-4 py-2 bg-[#2d2d2d] text-xs text-gray-300">
                               <span>{match[1]}</span>
                               <button
+                                aria-label="Copy code"
                                 onClick={() => handleCopyCode(codeString)}
                                 className="hover:text-white transition-colors"
                               >
@@ -176,6 +177,7 @@ export function ChatMessage({
 
             {!isUser && onRegenerate && (
               <button
+                aria-label="Regenerate Response"
                 onClick={onRegenerate}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-md transition-all"
               >

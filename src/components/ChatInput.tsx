@@ -192,12 +192,14 @@ export function ChatInput({
           <div className="flex gap-4 mt-6">
             <button
               onClick={closeCamera}
+              aria-label="Cancel"
               className="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all"
             >
               Cancel
             </button>
             <button
               onClick={capturePhoto}
+              aria-label="Take Photo"
               className="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl transition-all"
             >
               Take Photo
@@ -224,6 +226,7 @@ export function ChatInput({
                   </div>
                 )}
                 <button
+                  aria-label="Remove Attachment"
                   onClick={() =>
                     setAttachments((prev) => prev.filter((_, idx) => idx !== i))
                   }
@@ -288,6 +291,7 @@ export function ChatInput({
             disabled={isProcessing}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
             title="Attach File"
+            aria-label="Attach File"
           >
             <svg
               className="w-5 h-5"
@@ -310,6 +314,7 @@ export function ChatInput({
             onClick={startCamera}
             className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0"
             title="Take Photo"
+            aria-label="Take Photo"
           >
             <svg
               className="w-5 h-5"
@@ -333,6 +338,7 @@ export function ChatInput({
           </button>
 
           <textarea
+            aria-label="Chat message input"
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -350,6 +356,7 @@ export function ChatInput({
           {isGenerating ? (
             <button
               type="button"
+              aria-label="Stop Generating"
               onClick={onStop}
               className="p-2.5 mb-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all flex-shrink-0 active:scale-95"
             >
@@ -360,6 +367,7 @@ export function ChatInput({
           ) : (
             <button
               type="submit"
+              aria-label="Submit Message"
               disabled={
                 (!text.trim() && attachments.length === 0) ||
                 isGenerating ||

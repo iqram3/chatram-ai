@@ -120,12 +120,14 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsSettingsOpen(true)}
+              aria-label="System Prompt"
               className="px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
             >
               System Prompt
             </button>
             <button
               onClick={handleExport}
+              aria-label="Export Chats"
               className="px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
             >
               Export
@@ -158,7 +160,7 @@ export default function App() {
               <h1 className="text-3xl font-semibold mb-3 tracking-tight">
                 Welcome to <span className="text-brand-500">ChatRam</span>
               </h1>
-              <p className="text-gray-400 max-w-md text-lg">
+              <p className="text-gray-300 max-w-md text-lg">
                 Hi, I'm Iqram's AI assistant. Upload a PDF, snap a photo, or
                 just say hello to get started.
               </p>
@@ -228,12 +230,14 @@ export default function App() {
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setIsSettingsOpen(false)}
+                aria-label="Cancel"
                 className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white"
               >
                 Cancel
               </button>
               <button
                 onClick={() => setIsSettingsOpen(false)}
+                aria-label="Save"
                 className="px-4 py-2 text-sm font-medium bg-brand-500 hover:bg-brand-600 text-white rounded-xl"
               >
                 Save

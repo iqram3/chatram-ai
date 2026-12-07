@@ -44,12 +44,14 @@ export function DeleteModal({ isOpen, onClose, onConfirm, title }: DeleteModalPr
         
         <div className="flex justify-end gap-3">
           <button 
+            aria-label="Cancel"
             onClick={onClose}
             className="px-4 py-2 text-sm font-medium rounded-xl glass-button text-gray-300"
           >
             Cancel
           </button>
           <button 
+            aria-label="Delete Chat"
             onClick={onConfirm}
             className="px-4 py-2 text-sm font-medium rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all active:scale-95"
           >
