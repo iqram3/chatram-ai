@@ -23,6 +23,10 @@ export function ChatInput({
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
 
+  // Custom Dropdown State
+  const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const [models, setModels] = useState<{ id: string; name: string }[]>([
     { id: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B (Vision)" },
   ]);
@@ -35,8 +39,8 @@ export function ChatInput({
   const {
     isListening,
     isSupported,
-    toggleListening,
     error: voiceError,
+    toggleListening,
   } = useVoiceInput((transcript) => {
     setText((prev) => (prev ? `${prev} ${transcript}` : transcript));
   });
@@ -44,7 +48,7 @@ export function ChatInput({
   // Fetch available models on mount
   useEffect(() => {
     let isMounted = true;
-    fetch("http://localhost:3000/api/models")
+    fetch("http://localhost:3000/api/models") // Replace with your Render URL in production
       .then((res) => res.json())
       .then((data) => {
         if (isMounted && Array.isArray(data)) setModels(data);
@@ -54,6 +58,20 @@ export function ChatInput({
     return () => {
       isMounted = false;
     };
+  }, []);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsModelDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // --- Camera Logic ---
@@ -122,6 +140,7 @@ export function ChatInput({
         formData.append("file", file);
 
         try {
+          // Replace with your Render URL in production
           const response = await fetch("http://localhost:3000/api/parse-file", {
             method: "POST",
             body: formData,
@@ -221,7 +240,8 @@ export function ChatInput({
                   onClick={() =>
                     setAttachments((prev) => prev.filter((_, idx) => idx !== i))
                   }
-                  className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                  aria-label={`Remove ${att.name}`}
                 >
                   <svg
                     className="w-3 h-3"
@@ -242,27 +262,62 @@ export function ChatInput({
           </div>
         )}
 
-        {/* Model Selector */}
-        <div className="flex justify-start mb-2 px-1">
-          <label htmlFor="model-select" className="sr-only">
-            Select AI Model
-          </label>
-          <select
-            id="model-select"
-            value={selectedModel}
-            onChange={(e) => setSelectedModel(e.target.value)}
-            className="glass-panel text-gray-300 text-xs rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer appearance-none pr-8 bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%239ca3af%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:10px_10px] bg-no-repeat bg-[position:right_12px_center]"
+        {/* Model Selector - Custom Accessible Dropdown */}
+        <div
+          className="flex justify-start mb-2 px-1 relative"
+          ref={dropdownRef}
+        >
+          <button
+            type="button"
+            onClick={() => setIsModelDropdownOpen(!isModelDropdownOpen)}
+            aria-haspopup="listbox"
+            aria-expanded={isModelDropdownOpen}
+            aria-label="Select AI Model"
+            className="glass-panel text-gray-300 text-xs rounded-lg px-3 py-1.5 flex items-center gap-2 outline-none focus:ring-2 focus:ring-brand-500 transition-colors cursor-pointer"
           >
-            {models.map((m) => (
-              <option
-                key={m.id}
-                value={m.id}
-                className="bg-[#18181b] text-white"
-              >
-                {m.name}
-              </option>
-            ))}
-          </select>
+            {models.find((m) => m.id === selectedModel)?.name || "Select Model"}
+            <svg
+              className={`w-3 h-3 transition-transform ${isModelDropdownOpen ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M19 9l-7 7-7-7"
+              ></path>
+            </svg>
+          </button>
+
+          {/* Dropdown Menu */}
+          {isModelDropdownOpen && (
+            <div
+              role="listbox"
+              className="absolute bottom-full left-0 mb-2 w-48 max-h-60 overflow-y-auto glass-panel border border-white/10 rounded-xl shadow-2xl z-50 flex flex-col py-1"
+            >
+              {models.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="option"
+                  aria-selected={selectedModel === m.id}
+                  onClick={() => {
+                    setSelectedModel(m.id);
+                    setIsModelDropdownOpen(false);
+                  }}
+                  className={`text-left px-3 py-2 text-xs transition-colors hover:bg-white/10 outline-none focus:bg-white/10 ${
+                    selectedModel === m.id
+                      ? "text-brand-500 font-medium bg-white/5"
+                      : "text-gray-300"
+                  }`}
+                >
+                  {m.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Input Form */}
@@ -270,7 +325,6 @@ export function ChatInput({
           onSubmit={handleSubmit}
           className="w-full relative flex items-end gap-2 glass-panel rounded-[24px] p-2.5 focus-within:ring-1 focus-within:ring-brand-500/50 transition-all shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
         >
-          {/* Attach File & Camera Buttons... (keep these as they are) */}
           <input
             type="file"
             multiple
@@ -278,12 +332,17 @@ export function ChatInput({
             onChange={handleFileUpload}
             className="hidden"
             accept="image/*,.pdf,.txt,.csv,.docx"
+            aria-hidden="true"
           />
+
+          {/* Attach File Button */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isProcessing || isListening}
-            className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
+            className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50 outline-none focus:ring-2 focus:ring-brand-500"
+            title="Attach File"
+            aria-label="Attach File"
           >
             <svg
               className="w-5 h-5"
@@ -299,11 +358,15 @@ export function ChatInput({
               ></path>
             </svg>
           </button>
+
+          {/* Camera Button */}
           <button
             type="button"
             onClick={startCamera}
             disabled={isListening}
-            className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50"
+            className="p-2.5 mb-0.5 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 disabled:opacity-50 outline-none focus:ring-2 focus:ring-brand-500"
+            title="Take Photo"
+            aria-label="Take Photo"
           >
             <svg
               className="w-5 h-5"
@@ -332,12 +395,15 @@ export function ChatInput({
               <button
                 type="button"
                 onClick={toggleListening}
-                className={`p-2.5 mb-0.5 rounded-full transition-all flex-shrink-0 ${
+                className={`p-2.5 mb-0.5 rounded-full transition-all flex-shrink-0 outline-none focus:ring-2 focus:ring-brand-500 ${
                   isListening
                     ? "bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]"
                     : "text-gray-400 hover:text-white hover:bg-white/10"
                 }`}
                 title={isListening ? "Listening..." : "Voice input"}
+                aria-label={
+                  isListening ? "Stop listening" : "Start voice input"
+                }
               >
                 {isListening ? (
                   <svg
@@ -364,10 +430,11 @@ export function ChatInput({
                 )}
               </button>
 
-              {/* Error Message Popup */}
+              {/* Error Tooltip */}
               {voiceError && (
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 bg-red-500/90 text-white text-xs rounded-lg whitespace-nowrap shadow-lg z-50">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 bg-red-500 text-white text-xs rounded-lg whitespace-nowrap shadow-lg z-50">
                   {voiceError}
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-red-500"></div>
                 </div>
               )}
             </div>
@@ -392,6 +459,7 @@ export function ChatInput({
             disabled={isProcessing}
             className="flex-1 w-full bg-transparent text-white text-[15px] outline-none resize-none max-h-[200px] py-2 px-1 placeholder:text-gray-500 overflow-y-auto disabled:opacity-50"
             rows={1}
+            aria-label="Chat input"
           />
 
           {/* Send / Stop Button */}
@@ -399,7 +467,8 @@ export function ChatInput({
             <button
               type="button"
               onClick={onStop}
-              className="p-2.5 mb-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all flex-shrink-0 active:scale-95"
+              className="p-2.5 mb-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all flex-shrink-0 active:scale-95 outline-none focus:ring-2 focus:ring-brand-500"
+              aria-label="Stop generating"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -413,7 +482,8 @@ export function ChatInput({
                 isGenerating ||
                 isProcessing
               }
-              className="p-2.5 mb-0.5 rounded-full bg-brand-500 hover:bg-brand-600 disabled:bg-white/5 disabled:text-gray-500 text-white transition-all flex-shrink-0 active:scale-95"
+              className="p-2.5 mb-0.5 rounded-full bg-brand-500 hover:bg-brand-600 disabled:bg-white/5 disabled:text-gray-500 text-white transition-all flex-shrink-0 active:scale-95 outline-none focus:ring-2 focus:ring-brand-500"
+              aria-label="Send message"
             >
               <svg
                 className="w-4 h-4"
@@ -435,13 +505,6 @@ export function ChatInput({
         <div className="text-center text-[11px] text-gray-400 mt-3 font-medium">
           AI can make mistakes. Consider verifying important information.
         </div>
-        {voiceError && (
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-lg whitespace-nowrap shadow-lg">
-            {voiceError === "not-allowed"
-              ? "Microphone permission denied"
-              : voiceError}
-          </div>
-        )}
       </div>
     </div>
   );
